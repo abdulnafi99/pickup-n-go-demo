@@ -1,0 +1,7 @@
+# Not part of the website — keep Firebase config/rules off the public site
+firestore.rules
+storage.rules
+firebase.json
+server.js
+.env.example
+*-debug.log
