@@ -61,9 +61,9 @@ const mergeSettings = (s) => ({
 // ---------------------------------------------------------------------------
 function seedOrders(menu) {
   const names = [
-    ['Aisyah Rahman', '0123456701'], ['Daniel Lim', '0167788990'], ['Siti Nurhaliza', '0139988776'],
-    ['Ravi Kumar', '0172233445'], ['Farah Aziz', '0145566778'], ['Hafiz Ismail', '0191122334'],
-    ['Mei Ling', '0118899001'], ['Amirul Hakim', '0126677889'],
+    ['Aisyah (Demo)', '0100000001'], ['Daniel (Demo)', '0100000002'], ['Siti (Demo)', '0100000003'],
+    ['Ravi (Demo)', '0100000004'], ['Farah (Demo)', '0100000005'], ['Hafiz (Demo)', '0100000006'],
+    ['Mei Ling (Demo)', '0100000007'], ['Amirul (Demo)', '0100000008'],
   ];
   const slots = ['09:30', '10:00', '11:00', '11:30', '12:00', '12:30', '13:00', '14:00', '15:30', '16:00'];
   const orders = [];
@@ -122,7 +122,7 @@ function seedOrders(menu) {
 // ---------------------------------------------------------------------------
 // LocalStorage backend (demo mode)
 // ---------------------------------------------------------------------------
-const DB_KEY = 'png_db_v1';
+const DB_KEY = 'png_demo_db_v2';
 const SESSION_KEY = 'png_session';
 
 class LocalBackend {
@@ -159,37 +159,34 @@ class LocalBackend {
   }
 
   resolveUser() {
-    const session = readJSON(SESSION_KEY, null);
-    if (session) {
-      const u = this.db.users.find((x) => x.id === session.id);
-      if (u) {
-        const { password, ...safe } = u;
-        void password;
-        return { ...safe, favourites: readJSON(PROFILE_KEY, {}).favourites || [] };
-      }
-    }
     let gid = localStorage.getItem(GUEST_KEY);
     if (!gid) {
-      gid = uid('guest_');
+      gid = 'demo_user';
       localStorage.setItem(GUEST_KEY, gid);
     }
     const p = readJSON(PROFILE_KEY, {});
-    return { id: gid, role: 'customer', name: p.name || '', phone: p.phone || '', email: p.email || '', favourites: p.favourites || [], guest: true };
+    return {
+      id: gid,
+      role: 'admin',
+      name: p.name || 'Demo Account',
+      phone: p.phone || '010-000 0000',
+      email: p.email || 'demo@example.com',
+      favourites: p.favourites || [],
+      guest: false,
+      demo: true,
+    };
   }
 
-  async login(email, password) {
-    const u = this.db.users.find((x) => x.email.toLowerCase() === email.trim().toLowerCase() && x.password === password);
-    if (!u) throw new Error('Incorrect email or password.');
-    writeJSON(SESSION_KEY, { id: u.id });
+  async login() {
     this.state.user = this.resolveUser();
   }
 
   async loginWithGoogle() {
-    throw Object.assign(new Error('Google Sign-In memerlukan mod Firebase. Aktifkan Google provider di Firebase Console.'), { expected: true });
+    this.state.user = this.resolveUser();
   }
 
   async resetPassword() {
-    throw Object.assign(new Error('Tetapan semula kata laluan memerlukan mod Firebase.'), { expected: true });
+    // No login required in demo mode.
   }
 
   async logout() {
@@ -779,8 +776,8 @@ export const Store = {
   get menu() { return this.state.menu; },
   get orders() { return this.state.orders; },
 
-  isStaff() { return ['staff', 'admin'].includes(this.state.user?.role); },
-  isAdmin() { return this.state.user?.role === 'admin'; },
+  isStaff() { return this.mode === 'demo' || ['staff', 'admin'].includes(this.state.user?.role); },
+  isAdmin() { return this.mode === 'demo' || this.state.user?.role === 'admin'; },
 
   menuItem(id) { return this.state.menu.find((m) => m.id === id); },
   order(id) { return this.state.orders.find((o) => o.id === id); },

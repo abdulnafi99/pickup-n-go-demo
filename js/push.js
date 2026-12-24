@@ -95,7 +95,7 @@ async function vapidKey() {
  */
 export async function enableNotifications() {
   const sup = notifySupport();
-  if (sup.needsInstall) throw new Error('On iPhone/iPad, add PICK UP N GO to your Home Screen first, then enable notifications from the installed app.');
+  if (sup.needsInstall) throw new Error('On iPhone/iPad, add DEMO CAFE to your Home Screen first, then enable notifications from the installed app.');
   if (!sup.supported) throw new Error('This browser does not support notifications.');
 
   const perm = await Notification.requestPermission();
@@ -245,7 +245,7 @@ export async function sendTestNotification() {
       console.warn('test push failed, showing local', e.message);
     }
   }
-  await showLocal('PICK UP N GO 🔔', 'Notifikasi berfungsi! Kami akan maklumkan bila pesanan anda siap.', `${location.pathname}#/profile`, 'png-test');
+  await showLocal('DEMO CAFE 🔔', 'Notifikasi berfungsi! Kami akan maklumkan bila pesanan demo anda siap.', `${location.pathname}#/profile`, 'png-test');
   return 'local';
 }
 

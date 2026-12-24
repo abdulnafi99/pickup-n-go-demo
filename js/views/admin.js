@@ -56,17 +56,11 @@ export const catName = catNameFn;
 // ---------------------------------------------------------------------------
 // Access guard shared with staff view
 // ---------------------------------------------------------------------------
-export function deniedHTML(next, role = 'admin') {
+export function deniedHTML() {
   return `<section class="page login">
-    <div class="login-hero"><span class="logo-mark lg">${logoSVG()}</span><h2>Restricted Area</h2>
-    <p>${role === 'admin' ? 'Admin' : 'Staff'} access required.</p></div>
-    ${Store.user && !Store.user.guest ? `<div class="card">
-      <p class="small">Log masuk sebagai <b>${esc(Store.user.email || '-')}</b> (${esc(Store.user.role)}) • ${Store.mode === 'firebase' ? '<b class="mode-on">Firebase</b>' : '<b class="mode-demo">Demo mode</b>'}</p>
-      <p class="small">UID anda: <code>${esc(Store.user.id)}</code></p>
-      ${Store.user.ownerRulesMissing ? '<div class="alert alert-warn" style="margin-top:10px">UID ini ada dalam senarai pemilik app, tetapi <b>rules yang dipublish di Firebase belum mengenalinya</b>. Semak fungsi <code>isOwner()</code> dalam Firestore → Rules mengandungi UID di atas, Publish, kemudian log masuk semula.</div>' : '<p class="small muted">Minta pemilik kedai tambah UID ini sebagai staff/admin.</p>'}
-    </div>` : ''}
-    <a class="btn btn-primary btn-block btn-lg" href="#/login?next=${encodeURIComponent(next)}">Log in</a>
-    <a class="btn btn-ghost btn-block" href="#/home">Back to shop</a>
+    <div class="login-hero"><span class="logo-mark lg">${logoSVG()}</span><h2>DEMO CAFE</h2>
+    <p>Demo mode aktif — tiada log masuk diperlukan.</p></div>
+    <a class="btn btn-primary btn-block btn-lg" href="#/home">Buka App Demo</a>
   </section>`;
 }
 
@@ -615,7 +609,7 @@ function settingsTab() {
         <h3>Shop Profile</h3>
         <label class="label">Shop name</label><input class="input" data-s="shopName" value="${esc(s.shopName)}">
         <label class="label">Tagline</label><input class="input" data-s="tagline" value="${esc(s.tagline)}">
-        <label class="label">WhatsApp number (orders are sent here)</label><input class="input" data-s="whatsapp" value="${esc(s.whatsapp)}" inputmode="tel" placeholder="60123456789">
+        <label class="label">WhatsApp number (orders are sent here)</label><input class="input" data-s="whatsapp" value="${esc(s.whatsapp)}" inputmode="tel" placeholder="60100000000">
         <label class="label">Display phone</label><input class="input" data-s="phone" value="${esc(s.phone)}">
         <label class="check"><input type="checkbox" data-sb="autoWhatsApp" ${s.autoWhatsApp ? 'checked' : ''}> Open WhatsApp with order details automatically after checkout</label>
       </div>
@@ -718,7 +712,7 @@ export const admin = {
       <div class="admin-scrim" data-drawer-close aria-hidden="true"></div>
       <aside class="admin-side" id="admin-drawer" aria-label="Admin navigation">
         <div class="admin-brand">
-          <span class="logo-mark">${logoSVG()}</span><div><strong>PICK UP N GO</strong><small>Admin Panel</small></div>
+          <span class="logo-mark">${logoSVG()}</span><div><strong>DEMO CAFE</strong><small>Admin Panel (Demo)</small></div>
           <button class="drawer-close" data-drawer-close aria-label="Tutup menu">${icon.x}</button>
         </div>
         <div class="drawer-user">
@@ -736,8 +730,8 @@ export const admin = {
         <a class="side-cta" href="#/tv">${icon.tv}<span><strong>Order TV Dapur</strong><small>Skrin pesanan masuk real-time</small></span>${icon.chevronRight}</a>
         <div class="admin-foot">
           <a href="#/home">${icon.store}<span>Customer App</span></a>
-          <button data-logout class="side-logout">${icon.logout}<span>Log out</span></button>
-          <p class="side-version">v1.8 • ${Store.mode === 'firebase' ? '<b class="mode-on">Firebase</b>' : '<b class="mode-demo">Demo mode</b>'}</p>
+          <a href="#/login">${icon.grid}<span>Demo Portal</span></a>
+          <p class="side-version">v2.0 • <b class="mode-demo">Demo Mode</b></p>
         </div>
       </aside>
       <main class="admin-main">
@@ -766,7 +760,7 @@ export const admin = {
     root.addEventListener('click', async (e) => {
       const t = e.target;
       const open = t.closest('[data-open]');
-      if (t.closest('[data-logout]')) { await Store.logout(); toast('Logged out'); return ctx.go('#/login'); }
+      if (t.closest('[data-logout]')) { toast('Mod Demo aktif — tiada log masuk diperlukan'); return ctx.go('#/home'); }
       const bell = t.closest('[data-bell]');
       if (bell) return busy(bell, async () => { await enableNotifications(); toast('New-order alerts on 🔔', 'success'); ctx.refresh(); });
       const quick = t.closest('[data-quick]');
@@ -882,7 +876,7 @@ export const admin = {
       if (t.closest('[data-shop-reset]')) { st.shop = cloneShop(); return rerender(); }
       const ss = t.closest('[data-shop-save]');
       if (ss) {
-        if (!isValidPhone(s.whatsapp.replace(/^6/, ''))) return toast('Enter a valid WhatsApp number, e.g. 60123456789', 'error');
+        if (!isValidPhone(s.whatsapp.replace(/^6/, ''))) return toast('Enter a valid WhatsApp number, e.g. 60100000000', 'error');
         if (!Object.values(s.payments).some(Boolean)) return toast('Enable at least one payment method', 'error');
         s.promos = s.promos.filter((x) => x.code.trim()).map((x) => ({ ...x, code: x.code.trim().toUpperCase(), value: Number(x.value) || 0, minSpend: Number(x.minSpend) || 0 }));
         return busy(ss, async () => { await Store.saveSettings(JSON.parse(JSON.stringify(s))); toast('Settings saved', 'success'); });

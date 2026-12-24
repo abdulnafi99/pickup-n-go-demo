@@ -255,13 +255,13 @@ function sumHTML(subtotal) {
   </div>`;
 }
 
-/** Selagi Rewards phone on the payment screen: empty (no points), valid, or not a Malaysian mobile. */
+/** Demo Rewards phone on the payment screen: empty (no points), valid, or not a Malaysian mobile. */
 function loyaltyState() {
   const raw = pos.phone.trim();
-  if (!raw) return { cls: '', phone: '', hint: 'Masukkan nombor telefon pelanggan untuk kumpul point dalam app Selagi. Biar kosong jika tidak mahu.' };
+  if (!raw) return { cls: '', phone: '', hint: 'Masukkan nombor telefon demo untuk simulasi point Demo Rewards. Biar kosong jika tidak mahu.' };
   const phone = normalizeLoyaltyPhone(raw);
-  if (!phone) return { cls: 'bad', phone: '', hint: 'Nombor tidak sah — guna nombor mobile Malaysia (cth: 0123456789).' };
-  return { cls: 'ok', phone, hint: `✓ 1 cap + 10 point akan dimasukkan ke <b>${esc(phone)}</b> bila jualan selesai. Belum ahli? Akaun dibuka automatik.` };
+  if (!phone) return { cls: 'bad', phone: '', hint: 'Nombor tidak sah — guna nombor mobile Malaysia (cth: 0100000000).' };
+  return { cls: 'ok', phone, hint: `✓ Simulasi: 1 cap + 10 point akan dimasukkan ke <b>${esc(phone)}</b> bila jualan selesai.` };
 }
 
 function checkoutHTML() {
@@ -287,8 +287,8 @@ function checkoutHTML() {
     ${sumHTML(subtotal)}
 
     <div class="pos-loyalty ${loyaltyState().cls}">
-      <div class="plo-head"><span class="plo-chip">⭐ Selagi Rewards</span><small>1 cap + 10 point setiap jualan</small></div>
-      <input class="input" data-pf="phone" value="${esc(pos.phone)}" placeholder="No. telefon pelanggan (cth: 012-345 6789)" inputmode="tel" autocomplete="off" maxlength="15" aria-describedby="pos-loyalty-hint">
+      <div class="plo-head"><span class="plo-chip">⭐ Demo Rewards</span><small>Simulasi: 1 cap + 10 point</small></div>
+      <input class="input" data-pf="phone" value="${esc(pos.phone)}" placeholder="No. telefon demo (cth: 010-000 0000)" inputmode="tel" autocomplete="off" maxlength="15" aria-describedby="pos-loyalty-hint">
       <small id="pos-loyalty-hint" class="plo-hint" data-loyalty-hint>${loyaltyState().hint}</small>
     </div>
 
@@ -333,7 +333,7 @@ async function charge(mode) {
   const cashNum = Number(pos.cash) || 0;
   if (pos.method === 'cash' && pos.cash && cashNum < total) throw new Error('Tunai diterima kurang daripada jumlah.');
   const loyalty = loyaltyState();
-  if (loyalty.cls === 'bad') throw new Error('No. telefon Selagi Rewards tidak sah. Betulkan atau kosongkan.');
+  if (loyalty.cls === 'bad') throw new Error('No. telefon Demo Rewards tidak sah. Betulkan atau kosongkan.');
   const u = Store.user;
   const now = new Date();
   const id = orderId(now);
@@ -343,7 +343,7 @@ async function charge(mode) {
     createdAt: now.getTime(),
     updatedAt: now.getTime(),
     customer: { uid: u.id, name: pos.name.trim() || 'Walk-in', phone: loyalty.phone, email: '' },
-    loyaltyOptIn: !!loyalty.phone, // Selagi Rewards: server adds 1 stamp + 10 pts when the sale is Completed
+    loyaltyOptIn: !!loyalty.phone, // Demo Rewards simulation
     items: lines.map((l) => ({ menuId: l.menuId, name: l.item.name, art: l.item.art || '', unitPrice: l.unitPrice, qty: l.qty, variant: l.variant, note: l.note || '' })),
     specialRequest: pos.note.trim(),
     subtotal,
@@ -377,7 +377,7 @@ function openCheckout(refresh) {
     if (!pos.lines.length) { md.close(); refresh(); return; }
     md.el.innerHTML = checkoutHTML();
     const demo = md.el.querySelector('[data-pos-demo-qr]');
-    if (demo) renderQR(demo, `DUITNOW-DEMO|PICK UP N GO|${payable().toFixed(2)}`, 180);
+    if (demo) renderQR(demo, `DUITNOW-DEMO|DEMO CAFE|${payable().toFixed(2)}`, 180);
   };
   draw();
   const updateSums = () => {
@@ -481,7 +481,7 @@ function showDone(r) {
         <div><span>Status</span><strong>${r.mode === 'done' ? 'Selesai' : 'Sedang disediakan (dalam senarai To Do)'}</strong></div>
       </div>
       ${r.loyaltyPhone ? `<div class="pos-loyalty-done" data-loyalty-done>⭐ <span>${r.mode === 'done'
-        ? `Menambah point Selagi Rewards ke <b>${esc(r.loyaltyPhone)}</b>…`
+        ? `Simulasi: menambah point Demo Rewards ke <b>${esc(r.loyaltyPhone)}</b>…`
         : `1 cap + 10 point akan dimasukkan ke <b>${esc(r.loyaltyPhone)}</b> bila pesanan ditanda Selesai.`}</span></div>` : ''}
       <div class="btn-row">
         <button class="btn btn-ghost" data-print>${icon.print} Cetak Resit</button>

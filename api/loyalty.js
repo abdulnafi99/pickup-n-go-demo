@@ -1,34 +1,10 @@
 // ---------------------------------------------------------------------------
-// PICK UP N GO → Selagi Coffee loyalty (Vercel Serverless Function)
-//
-//   POST /api/loyalty  { orderId }
-//
-// When staff mark an order "Completed", the staff app calls this endpoint. The
-// server (never the browser) then:
-//   1. reads the order from PICK UP N GO's Firestore and checks it really is
-//      Completed and has a Malaysian mobile number. POS walk-in sales count only
-//      when staff entered the customer's number on the payment screen
-//      (loyaltyOptIn: true);
-//   2. claims the order once in the loyalty database (pickupngo/awards/<id>),
-//      so the same order can never earn twice;
-//   3. adds 1 stamp (cap) + 10 points to customers/<phone> in the loyalty
-//      Realtime Database — exactly like the staff-PIN "add stamp" button in the
-//      loyalty app: points expiry kept/renewed for 1 year, 5th/10th stamp
-//      creates a stampClaims reward, a full card resets to 0 and starts a new
-//      cycle. Expired points are reset to 0 first (as the loyalty app does);
-//   4. if the number isn't a member yet, registers them (name from the order,
-//      1 stamp, 10 points — same as signing up in the loyalty app). They can log
-//      in to the loyalty app later with that phone number and set a password;
-//   5. logs the award under customers/<phone>/pickupngoHistory/<orderId>.
-//
-// Environment variables (Vercel → Settings → Environment Variables):
-//   FIREBASE_SERVICE_ACCOUNT   PICK UP N GO project key (already used by /api/push)
-//   LOYALTY_SERVICE_ACCOUNT    loyalty project ("upgradeui") key — whole JSON
-//   LOYALTY_DB_URL             optional, defaults to the upgradeui database
+// DEMO CAFE — optional server-side loyalty endpoint
+// (In Demo Mode the client simulates loyalty awards locally.)
 // ---------------------------------------------------------------------------
 const POINTS_PER_ORDER = 10;
 const ORDER_ID = /^PNG-\d{6}-[A-Z0-9]{4}$/;
-const DEFAULT_DB_URL = 'https://upgradeui-default-rtdb.firebaseio.com';
+const DEFAULT_DB_URL = '';
 const MILESTONES = { 5: 'Diskaun RM3', 10: '1 Kopi Percuma' };
 
 let apps = null;

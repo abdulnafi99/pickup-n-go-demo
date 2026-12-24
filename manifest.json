@@ -1,7 +1,7 @@
 {
-  "name": "PICK UP N GO — Smart Coffee Pre-Order & Pickup",
-  "short_name": "PickUp N Go",
-  "description": "Pre-order coffee, choose your pickup time, and skip the queue.",
+  "name": "DEMO CAFE — Smart Coffee Pre-Order & Pickup (Demo)",
+  "short_name": "Demo Cafe",
+  "description": "Demo coffee pre-order, pickup and dine-in ordering app. No login required.",
   "id": "./",
   "start_url": "./index.html#/home",
   "scope": "./",

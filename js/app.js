@@ -323,7 +323,6 @@ function render(fresh = true, opts = {}) {
     if (m) { view = v; params = m.slice(1).filter((x) => x !== undefined); break; }
   }
   if (!view) { go('#/home'); return; }
-  if (view === C.home && !localStorage.getItem('png_welcomed')) view = C.login;
 
   const goBack = (fallback = '#/menu') => {
     const target = returnTo || { hash: fallback, scrollY: 0 };
@@ -729,7 +728,7 @@ async function boot() {
   Store.onStatusChanged = (order) => {
     if (!Store.isStaff()) return;
     pushOrderStatus(order);
-    // Completed → +1 stamp / +10 points in the Selagi Coffee loyalty app.
+    // Completed → +1 stamp / +10 points (Demo Rewards simulation in demo mode).
     if (order?.status === 'Completed') awardLoyalty(order);
   };
   startOrderWatcher();

@@ -1,8 +1,8 @@
 {
-  "name": "pickup-n-go",
-  "version": "1.1.0",
+  "name": "demo-cafe",
+  "version": "2.0.0",
   "private": true,
-  "description": "PICK UP N GO — Smart Food Pre-Order & Pickup PWA (vanilla HTML/CSS/JS). Dependencies are only used by the /api/push serverless function.",
+  "description": "DEMO CAFE — Smart Coffee Pre-Order & Pickup Demo PWA (no login required).",
   "engines": {
     "node": ">=18"
   },

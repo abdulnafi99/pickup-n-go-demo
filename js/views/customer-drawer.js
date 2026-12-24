@@ -21,12 +21,12 @@ let currentPath = '';
 function myOrders() {
   const u = Store.user;
   const local = new Set(myOrderIds());
-  return Store.orders.filter((o) => local.has(o.id) || o.customer?.uid === u.id || (u.role === 'customer' && u.phone && o.customer?.phone === u.phone));
+  return Store.orders.filter((o) => local.has(o.id) || o.customer?.uid === u.id || ((u.role === 'customer' || u.demo) && u.phone && o.customer?.phone === u.phone));
 }
 
 function html() {
   const u = Store.user;
-  const isCustomer = u.role === 'customer';
+  const isCustomer = u.role === 'customer' || u.demo;
   const name = isCustomer ? u.name : '';
   const active = myOrders().filter((o) => ACTIVE_STATUSES.includes(o.status))
     .sort((a, b) => (a.pickupDate + a.pickupTime).localeCompare(b.pickupDate + b.pickupTime));
@@ -39,12 +39,12 @@ function html() {
 
   return `
     <div class="admin-brand">
-      <span class="logo-mark">${logoSVG()}</span><div><strong>PICK UP N GO</strong><small>Pre-order • Pickup</small></div>
+      <span class="logo-mark">${logoSVG()}</span><div><strong>DEMO CAFE</strong><small>Demo Mode • Pickup</small></div>
       <button class="drawer-close" data-cdrawer-close aria-label="Tutup menu">${icon.x}</button>
     </div>
     <a class="drawer-user" href="#/profile">
-      <span class="avatar">${esc(initials(name))}</span>
-      <div><small>${greeting()} 👋</small><strong>${esc(name || 'Tetamu')}</strong><small>${esc((isCustomer && u.phone) || 'Lengkapkan profil anda')}</small></div>
+      <span class="avatar">${esc(initials(name || 'Demo'))}</span>
+      <div><small>${greeting()} 👋</small><strong>${esc(name || 'Demo Account')}</strong><small>${esc((isCustomer && u.phone) || 'Akaun Demo')}</small></div>
       ${icon.chevronRight}
     </a>
     ${active.length ? `<a class="drawer-order" href="#/order/${active[0].id}">
@@ -70,9 +70,10 @@ function html() {
       ${inst.ios ? `<span class="side-note">${icon.install}<span>iPhone: Share → Add to Home Screen</span></span>` : ''}
     </nav>
     <div class="admin-foot">
-      ${Store.isAdmin() ? `<a href="#/admin">${icon.chart}<span>Admin Panel</span></a>` : ''}
-      ${Store.isStaff() ? `<a href="#/staff">${icon.scan}<span>Staff Counter</span></a>` : `<a href="#/login">${icon.store}<span>Staff / Admin Login</span></a>`}
-      <p class="side-version">v1.6 • ${Store.mode === 'firebase' ? '<b class="mode-on">Firebase</b>' : '<b class="mode-demo">Demo mode</b>'}</p>
+      <a href="#/admin">${icon.chart}<span>Admin Panel (Demo)</span></a>
+      <a href="#/staff">${icon.scan}<span>Staff Counter (Demo)</span></a>
+      <a href="#/tv">${icon.tv}<span>Order TV Dapur</span></a>
+      <p class="side-version">v2.0 • <b class="mode-demo">Demo Mode (No Login)</b></p>
     </div>`;
 }
 

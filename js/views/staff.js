@@ -186,7 +186,7 @@ export const staff = {
       <div class="admin-scrim" data-drawer-close aria-hidden="true"></div>
       <aside class="admin-side" id="admin-drawer" aria-label="Staff navigation">
         <div class="admin-brand">
-          <span class="logo-mark">${logoSVG()}</span><div><strong>PICK UP N GO</strong><small>Pickup Counter</small></div>
+          <span class="logo-mark">${logoSVG()}</span><div><strong>DEMO CAFE</strong><small>Pickup Counter (Demo)</small></div>
           <button class="drawer-close" data-drawer-close aria-label="Tutup menu">${icon.x}</button>
         </div>
         <div class="drawer-user">
@@ -212,9 +212,9 @@ export const staff = {
           ${printerNavHTML()}
         </nav>
         <div class="admin-foot">
-          ${Store.isAdmin() ? `<a href="#/admin">${icon.chart}<span>Admin Panel</span></a>` : ''}
+          <a href="#/admin">${icon.chart}<span>Admin Panel</span></a>
           <a href="#/home">${icon.store}<span>Customer App</span></a>
-          <button data-logout>${icon.logout}<span>Log out</span></button>
+          <a href="#/login">${icon.grid}<span>Demo Portal</span></a>
         </div>
       </aside>
       <main class="admin-main">
@@ -278,7 +278,7 @@ export const staff = {
     });
     root.addEventListener('click', async (e) => {
       const t = e.target;
-      if (t.closest('[data-logout]')) { await Store.logout(); toast('Logged out'); return ctx.go('#/login'); }
+      if (t.closest('[data-logout]')) { toast('Mod Demo aktif — tiada log masuk diperlukan'); return ctx.go('#/home'); }
       if (t.closest('[data-scan]')) return openScanner();
       const bell = t.closest('[data-bell]');
       if (bell) return busy(bell, async () => { await enableNotifications(); toast('New-order alerts on 🔔', 'success'); ctx.refresh(); });

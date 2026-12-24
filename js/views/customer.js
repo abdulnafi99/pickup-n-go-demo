@@ -3,7 +3,6 @@
 // order confirmation, my orders dashboard, profile, login
 // ---------------------------------------------------------------------------
 import { Store, ACTIVE_STATUSES } from '../store.js';
-import { ADMIN_EMAIL } from '../config.js';
 import { Cart, unitPrice, defaultVariant, variantText, priceRange } from '../cart.js';
 
 const priceHTML = (m) => { const r = priceRange(m); return r.max > r.min ? `<small class="from">from</small> ${money(r.min)}` : money(r.min); };
@@ -26,7 +25,7 @@ const isFav = (id) => (Store.user.favourites || []).includes(id);
 function myOrders() {
   const u = Store.user;
   const local = new Set(myOrderIds());
-  return Store.orders.filter((o) => local.has(o.id) || o.customer?.uid === u.id || (u.role === 'customer' && u.phone && o.customer?.phone === u.phone));
+  return Store.orders.filter((o) => local.has(o.id) || o.customer?.uid === u.id || ((u.role === 'customer' || u.demo) && u.phone && o.customer?.phone === u.phone));
 }
 
 // ---------------------------------------------------------------------------
@@ -111,7 +110,7 @@ function notifyCardHTML({ compact = false } = {}) {
   const push = !!savedSubscription();
   let body;
   if (sup.needsInstall) {
-    body = `<p>Di iPhone/iPad, notifikasi hanya berfungsi selepas app dipasang: tekan <b>Share</b> → <b>Add to Home Screen</b>, kemudian buka PICK UP N GO dari Home Screen.</p>`;
+    body = `<p>Di iPhone/iPad, notifikasi hanya berfungsi selepas app dipasang: tekan <b>Share</b> → <b>Add to Home Screen</b>, kemudian buka DEMO CAFE dari Home Screen.</p>`;
   } else if (!sup.supported) {
     body = `<p>Browser ini tidak menyokong notifikasi. Anda masih boleh semak status di <b>My Orders</b>.</p>`;
   } else if (perm === 'denied') {
@@ -160,7 +159,7 @@ export const welcome = {
         <span class="logo-mark sm">${logoSVG()}</span>
         <span class="welcome-skip"><a href="#/home" data-start>Skip</a></span>
       </div>
-      <h1 class="welcome-title">Pick Up<br>N Go</h1>
+      <h1 class="welcome-title">Demo<br>Cafe</h1>
       <p class="welcome-time">${icon.clock} Ready in as fast as 15 min</p>
       <div class="welcome-hero">
         <div class="blob"></div>
@@ -242,13 +241,13 @@ export const home = {
       <div class="brandbar">
         <button class="icon-btn cd-btn" data-cdrawer-open aria-controls="customer-drawer" aria-expanded="false" aria-label="Buka menu">${icon.menu}</button>
         <span class="logo-mark">${logoSVG()}</span>
-        <span class="brand-name">PICK UP <em>N</em> GO</span>
+        <span class="brand-name">DEMO <em>CAFE</em></span>
         <a href="#/profile" class="avatar" aria-label="Profile">${esc(initials(u.name))}</a>
       </div>
       ${tableBarHTML()}
       <div class="hello">
         <p>${greeting()} 👋</p>
-        <h1>${esc(u.name ? u.name.split(' ')[0] : 'Coffee Lover')}</h1>
+        <h1>${esc(u.name ? u.name.split(' ')[0] : 'Demo')}</h1>
       </div>
 
       <form class="search" data-search role="search">
@@ -288,7 +287,7 @@ export const home = {
 
       ${inst.canInstall || inst.ios ? `<div class="install-card">
           <span class="install-ico">${icon.install}</span>
-          <div><strong>Install PICK UP N GO</strong><small>${inst.ios ? 'Tap Share → “Add to Home Screen”' : 'Add to your home screen for faster ordering'}</small></div>
+          <div><strong>Install DEMO CAFE</strong><small>${inst.ios ? 'Tap Share → “Add to Home Screen”' : 'Add to your home screen for faster demo ordering'}</small></div>
           ${inst.canInstall ? '<button class="btn btn-primary btn-sm" data-install>Install</button>' : ''}
         </div>` : ''}
 
@@ -861,7 +860,7 @@ function stepDetails() {
     <label class="label" for="c-name">Full name *</label>
     <input id="c-name" class="input" data-f="name" value="${esc(draft.name)}" autocomplete="name" placeholder="e.g. Aisyah Rahman" required>
     <label class="label" for="c-phone">Phone number (WhatsApp) ${currentTable() ? '<small>(optional for dine-in)</small>' : '*'}</label>
-    <input id="c-phone" class="input" data-f="phone" value="${esc(draft.phone)}" inputmode="tel" autocomplete="tel" placeholder="e.g. 012-345 6789" required>
+    <input id="c-phone" class="input" data-f="phone" value="${esc(draft.phone)}" inputmode="tel" autocomplete="tel" placeholder="e.g. 010-000 0000" required>
     <label class="label" for="c-email">Email <small>(optional)</small></label>
     <input id="c-email" class="input" data-f="email" value="${esc(draft.email)}" type="email" autocomplete="email" placeholder="you@email.com">
     <label class="check"><input type="checkbox" data-f="saveProfile" ${draft.saveProfile ? 'checked' : ''}> Save my details for next time</label>
@@ -1061,7 +1060,7 @@ export const checkout = {
   mount(root, ctx) {
     if (!Cart.items.length) return;
     const demoQR = $('[data-demo-qr]', root);
-    if (demoQR) renderQR(demoQR, 'DUITNOW-DEMO|PICK UP N GO|' + Cart.totals().total.toFixed(2), 180);
+    if (demoQR) renderQR(demoQR, 'DUITNOW-DEMO|DEMO CAFE|' + Cart.totals().total.toFixed(2), 180);
 
     root.addEventListener('input', (e) => {
       const f = e.target.dataset.f;
@@ -1285,7 +1284,7 @@ export const order = {
     const lq = $('[data-loyalty-qr]', root);
     if (lq) renderQR(lq, loyaltyUrl(), 120);
     const demoQR = $('[data-demo-qr]', root);
-    if (demoQR) renderQR(demoQR, 'DUITNOW-DEMO|PICK UP N GO|' + o.total.toFixed(2), 180);
+    if (demoQR) renderQR(demoQR, 'DUITNOW-DEMO|DEMO CAFE|' + o.total.toFixed(2), 180);
 
     root.addEventListener('click', async (e) => {
       if (e.target.closest('[data-qr-big]')) {
@@ -1420,27 +1419,28 @@ export const profile = {
     const favs = Store.menu.filter((m) => (u.favourites || []).includes(m.id));
     const inst = installState();
     return `<section class="page profile">
-      <div class="page-head"><a href="#/home" class="icon-btn" aria-label="Back">${icon.back}</a><h1>Profile</h1><span></span></div>
+      <div class="page-head"><a href="#/home" class="icon-btn" aria-label="Back">${icon.back}</a><h1>Demo Profile</h1><span></span></div>
       <div class="profile-card">
-        <div class="avatar xl">${esc(initials(u.name))}</div>
-        <div><h2>${esc(u.name || 'Guest')}</h2><small>${esc(u.phone || 'No phone saved')}</small>
-        ${u.role !== 'customer' ? `<span class="role-chip">${esc(u.role)}</span>` : ''}</div>
+        <div class="avatar xl">${esc(initials(u.name || 'Demo'))}</div>
+        <div><h2>${esc(u.name || 'Demo Account')}</h2><small>${esc(u.phone || '010-000 0000')}</small>
+        <span class="role-chip">DEMO ACCOUNT</span></div>
       </div>
 
-      ${Store.isStaff() ? `<div class="card staff-links">
-          <h3>Staff Area</h3>
-          ${Store.isAdmin() ? `<a class="menu-link" href="#/admin">${icon.chart} Admin Dashboard ${icon.chevronRight}</a>` : ''}
-          <a class="menu-link" href="#/staff">${icon.scan} Staff Pickup Counter ${icon.chevronRight}</a>
-        </div>` : ''}
+      <div class="card staff-links">
+        <h3>Demo Panels (No Login)</h3>
+        <a class="menu-link" href="#/admin">${icon.chart} Admin Dashboard ${icon.chevronRight}</a>
+        <a class="menu-link" href="#/staff">${icon.scan} Staff Pickup Counter &amp; POS ${icon.chevronRight}</a>
+        <a class="menu-link" href="#/tv">${icon.tv} Order TV Dapur ${icon.chevronRight}</a>
+      </div>
 
       <form class="card form" data-profile>
-        <h3>My Details</h3>
+        <h3>My Demo Details</h3>
         <label class="label" for="p-name">Name</label>
-        <input id="p-name" class="input" name="name" value="${esc(u.role === 'customer' ? u.name : readProfile().name || '')}" placeholder="Your name">
-        <label class="label" for="p-phone">Phone (WhatsApp)</label>
-        <input id="p-phone" class="input" name="phone" value="${esc(u.role === 'customer' ? u.phone : readProfile().phone || '')}" inputmode="tel" placeholder="012-345 6789">
+        <input id="p-name" class="input" name="name" value="${esc(u.name || '')}" placeholder="Demo Account">
+        <label class="label" for="p-phone">Phone (Demo)</label>
+        <input id="p-phone" class="input" name="phone" value="${esc(u.phone || '')}" inputmode="tel" placeholder="010-000 0000">
         <label class="label" for="p-email">Email</label>
-        <input id="p-email" class="input" name="email" type="email" value="${esc(u.role === 'customer' ? u.email : readProfile().email || '')}" placeholder="you@email.com">
+        <input id="p-email" class="input" name="email" type="email" value="${esc(u.email || '')}" placeholder="demo@example.com">
         <button class="btn btn-primary btn-block" type="submit">Save Profile</button>
       </form>
 
@@ -1453,26 +1453,18 @@ export const profile = {
 
       <div class="card">
         <a class="menu-link" href="#/orders">${icon.receipt} My Orders ${icon.chevronRight}</a>
-        <a class="menu-link" href="${contactShopLink()}" target="_blank" rel="noopener">${icon.whatsapp} Contact Shop on WhatsApp ${icon.chevronRight}</a>
+        <a class="menu-link" href="${contactShopLink()}" target="_blank" rel="noopener">${icon.whatsapp} Demo WhatsApp Link ${icon.chevronRight}</a>
         ${inst.canInstall ? `<button class="menu-link" data-install>${icon.install} Install App ${icon.chevronRight}</button>` : ''}
         ${inst.ios ? `<div class="menu-link static">${icon.install} iPhone: tap Share → Add to Home Screen</div>` : ''}
-        ${!Store.isStaff() ? `<a class="menu-link" href="#/login">${icon.store} Staff / Admin Login ${icon.chevronRight}</a>` : ''}
+        <a class="menu-link" href="#/login">${icon.store} Demo Mode Portal ${icon.chevronRight}</a>
       </div>
 
-      <div class="card logout-card">
-        <button class="btn btn-logout btn-block btn-lg" data-logout>${icon.logout} Log Keluar</button>
-        <p class="muted small center">${Store.isStaff()
-          ? `Keluar dari akaun ${esc(u.role)} (${esc(u.email)}).`
-          : 'Padam profil, favourite, troli dan senarai pesanan di peranti ini.'}</p>
+      <div class="card demo-card">
+        <h3>Demo Mode (No Login Required)</h3>
+        <p class="muted">Semua akaun dan data dalam aplikasi ini adalah <b>data demo</b> yang disimpan dalam LocalStorage pelayar ini. Buka <b>#/admin</b>, <b>#/staff</b> atau <b>#/tv</b> bila-bila masa tanpa perlu log masuk.</p>
+        <button class="btn btn-danger btn-block" data-reset>Reset Semua Data Demo</button>
       </div>
-
-      ${Store.mode === 'demo' ? `<div class="card demo-card">
-          <h3>Demo Mode</h3>
-          ${Store.initError ? `<div class="alert alert-warn"><b>Firebase belum aktif:</b> ${esc(Store.initError.message)}</div>` : ''}
-          <p class="muted">Data is stored on this device (LocalStorage). Open <b>#/admin</b> or <b>#/staff</b> in another tab to see orders update live.</p>
-          <button class="btn btn-ghost btn-block" data-reset>Reset demo data</button>
-        </div>` : ''}
-      <p class="version">PICK UP N GO • v1.3 • ${Store.mode === 'demo' ? '<b class="mode-demo">Demo mode</b>' : '<b class="mode-on">Firebase (live)</b>'}</p>
+      <p class="version">DEMO CAFE • v2.0 • <b class="mode-demo">Demo Mode (No Login)</b></p>
     </section>`;
   },
   mount(root, ctx) {
@@ -1485,31 +1477,11 @@ export const profile = {
       if (!isValidEmail(f.email)) return toast('Please enter a valid email.', 'error');
       busy(e.target.querySelector('button'), async () => {
         await Store.saveProfile({ name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim() });
-        toast('Profile saved', 'success');
+        toast('Demo profile saved', 'success');
         ctx.refresh();
       });
     });
     $('[data-install]', root)?.addEventListener('click', promptInstall);
-    $('[data-logout]', root)?.addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      if (Store.isStaff()) {
-        if (!(await confirmDialog(`Log keluar dari ${Store.user.email}?`, { title: 'Log Keluar', ok: 'Log Keluar', danger: true }))) return;
-        return busy(btn, async () => { await Store.logout(); toast('Anda telah log keluar'); ctx.go('#/login'); });
-      }
-      const ok = await confirmDialog(
-        'Nama, telefon, favourite, troli dan senarai pesanan anda akan dipadam dari peranti ini. Pesanan yang sudah dibuat tetap diproses oleh kedai.',
-        { title: 'Log Keluar?', ok: 'Log Keluar', danger: true }
-      );
-      if (!ok) return;
-      busy(btn, async () => {
-        if (permission() === 'granted') await disableNotifications().catch(() => {});
-        await Store.logoutCustomer();
-        Cart.reload();
-        window.dispatchEvent(new CustomEvent('cart:change'));
-        toast('Anda telah log keluar', 'success');
-        ctx.go('#/login');
-      });
-    });
     $('[data-reset]', root)?.addEventListener('click', async () => {
       if (!(await confirmDialog('Reset all demo menu, orders and settings on this device?', { ok: 'Reset', danger: true }))) return;
       await Store.resetDemo();
@@ -1520,115 +1492,32 @@ export const profile = {
   },
 };
 
-function readProfile() {
-  try { return JSON.parse(localStorage.getItem('png_profile')) || {}; } catch { return {}; }
-}
-
 // ---------------------------------------------------------------------------
-// LOGIN (staff / admin)
+// DEMO PORTAL (replaces login screen — no password or sign-in required)
 // ---------------------------------------------------------------------------
 export const login = {
   chrome: 'none',
-  render(ctx) {
-    const welcomed = !!localStorage.getItem('png_welcomed');
+  render() {
     return `<section class="page login">
-      <div class="page-head">${welcomed ? `<a href="#/profile" class="icon-btn" aria-label="Back">${icon.back}</a>` : '<span></span>'}<h1>Log Masuk</h1><span></span></div>
-      <div class="login-hero"><span class="logo-mark lg"><img src="icons/logo-256.png" alt="Selagi Coffee" width="256" height="256" decoding="async"></span><h2>PICK UP N GO</h2><p>Selagi Coffee</p></div>
-      <form class="card form" data-login>
-        <label class="label" for="l-email">Email</label>
-        <input id="l-email" class="input" name="email" type="email" autocomplete="username" required>
-        <label class="label" for="l-pass">Password</label>
-        <input id="l-pass" class="input" name="password" type="password" autocomplete="current-password" required minlength="6">
-        <button class="link-btn login-forgot" type="button" data-forgot>Lupa kata laluan?</button>
-        <button class="btn btn-primary btn-block btn-lg" type="submit">Log In</button>
-        <div class="login-divider"><span>atau</span></div>
-        <button class="btn btn-google btn-block" type="button" data-google-login>
-          <svg class="google-ico" viewBox="0 0 48 48" aria-hidden="true">
-            <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
-            <path fill="#FF3D00" d="m6.306 14.691 6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
-            <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
-            <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
-          </svg>
-          Log masuk dengan Google
-        </button>
-        <button class="btn btn-accent btn-block login-guest" type="button" data-guest-login>${icon.chevronRight} Masuk sebagai Guest</button>
-      </form>
-      ${Store.mode === 'demo' ? `<div class="card demo-card">
-          <h3>Demo accounts</h3>
-          <button class="menu-link" data-fill="admin">${icon.chart} Admin — admin@pickupngo.my / admin123</button>
-          <button class="menu-link" data-fill="staff">${icon.scan} Staff — staff@pickupngo.my / staff123</button>
-        </div>` : '<p class="muted center">Akaun staff/admin diuruskan dalam Firebase Authentication.</p>'}
-      <input type="hidden" data-next value="${esc(ctx.query.next || '')}">
-      <a class="btn btn-ghost btn-block" href="#/login?next=%23%2Fadmin" data-admin-login>${icon.store} Admin Login</a>
+      <div class="page-head"><a href="#/home" class="icon-btn" aria-label="Back">${icon.back}</a><h1>Mod Demo</h1><span></span></div>
+      <div class="login-hero">
+        <span class="logo-mark lg"><img src="icons/logo-256.png" alt="DEMO CAFE" width="256" height="256" decoding="async"></span>
+        <h2>DEMO CAFE</h2>
+        <p>Tiada log masuk diperlukan — pilih paparan demo di bawah</p>
+      </div>
+      <div class="card demo-card">
+        <h3>Akses Penuh Akaun Demo</h3>
+        <a class="btn btn-primary btn-block btn-lg" href="#/home">${icon.home} Buka App Pelanggan</a>
+        <a class="btn btn-accent btn-block btn-lg" href="#/staff">${icon.scan} Kaunter Staff &amp; POS</a>
+        <a class="btn btn-dark btn-block btn-lg" href="#/admin">${icon.chart} Panel Admin</a>
+        <a class="btn btn-ghost btn-block btn-lg" href="#/tv">${icon.tv} Order TV Dapur</a>
+      </div>
+      <p class="muted small center">Semua data disimpan secara tempatan (LocalStorage) untuk tujuan demo sahaja.</p>
     </section>`;
   },
   mount(root, ctx) {
-    const form = $('[data-login]', root);
-    const markWelcomed = () => {
-      try { localStorage.setItem('png_welcomed', '1'); } catch { /* ignore */ }
-    };
-    const afterLogin = () => {
-      markWelcomed();
-      const next = ctx.query.next;
-      if (next && !Store.isStaff()) {
-        toast(Store.user.ownerRulesMissing ? 'Rules Firebase belum mengenali akaun pemilik ini.' : 'Akaun ini tiada akses staff/admin.', 'error', 5000);
-        ctx.go('#/admin'); // shows the account's UID and what to fix
-        return;
-      }
-      if (!Store.isStaff()) {
-        toast(`Selamat datang, ${Store.user.name || Store.user.email}`, 'success');
-        ctx.go('#/home');
-        return;
-      }
-      toast(`Welcome, ${Store.user.name || Store.user.email}`, 'success');
-      ctx.go(next ? decodeURIComponent(next) : Store.isAdmin() ? '#/admin' : '#/staff');
-    };
-    root.addEventListener('click', (e) => {
-      const f = e.target.closest('[data-fill]');
-      if (!f) return;
-      form.email.value = f.dataset.fill === 'admin' ? 'admin@pickupngo.my' : 'staff@pickupngo.my';
-      form.password.value = f.dataset.fill === 'admin' ? 'admin123' : 'staff123';
-    });
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      busy(form.querySelector('button[type="submit"]'), async () => {
-        await Store.login(form.email.value, form.password.value);
-        afterLogin();
-      });
-    });
-    $('[data-google-login]', root)?.addEventListener('click', (e) => {
-      busy(e.currentTarget, async () => {
-        await Store.loginWithGoogle();
-        afterLogin();
-      });
-    });
-    $('[data-guest-login]', root)?.addEventListener('click', () => {
-      markWelcomed();
-      toast('Masuk sebagai Guest', 'success');
-      ctx.go('#/home');
-    });
-    $('[data-forgot]', root)?.addEventListener('click', (e) => {
-      const email = form.email.value.trim();
-      if (!email) {
-        form.email.focus();
-        toast('Sila masukkan emel dahulu.', 'error');
-        return;
-      }
-      busy(e.currentTarget, async () => {
-        await Store.resetPassword(email);
-        toast(`Pautan tetapan semula kata laluan telah dihantar ke ${email}.`, 'success', 5500);
-      });
-    });
-    $('[data-admin-login]', root)?.addEventListener('click', (e) => {
-      if (Store.isAdmin()) {
-        e.preventDefault();
-        ctx.go('#/admin');
-        return;
-      }
-      e.preventDefault();
-      form.email.value = ADMIN_EMAIL;
-      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      form.password.focus();
-    });
+    try { localStorage.setItem('png_welcomed', '1'); } catch { /* ignore */ }
+    void root;
+    void ctx;
   },
 };

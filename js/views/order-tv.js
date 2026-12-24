@@ -622,7 +622,7 @@ export const orderTV = {
     ).length;
 
     const batchItems = prefs.batch ? computeBatchItems(scoped) : [];
-    const shopName = Store.settings?.shopName || 'PICK UP N GO';
+    const shopName = Store.settings?.shopName || 'DEMO CAFE';
     const isLive = Store.mode === 'firebase';
     const showBanner = flashBanner && flashBanner.until > now;
 

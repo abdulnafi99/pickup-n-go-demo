@@ -4,7 +4,7 @@
  * - Stale-while-revalidate for static assets, fonts and CDN libraries
  * - Never caches Firebase / Firestore API traffic
  */
-const VERSION = 'png-v1.17.2';
+const VERSION = 'png-demo-v2.0.0';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 
@@ -13,8 +13,8 @@ const APP_SHELL = [
   './index.html',
   './offline.html',
   './manifest.json',
-  './img/banner-selagi.jpg',
-  './img/banner-selagi-sm.jpg',
+  './img/banner-demo.jpg',
+  './img/banner-demo-sm.jpg',
   './css/app.css',
   './js/app.js',
   './js/config.js',
@@ -176,7 +176,7 @@ self.addEventListener('message', (event) => {
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data && event.data.text() }; }
-  const title = data.title || 'PICK UP N GO';
+  const title = data.title || 'DEMO CAFE';
   const options = {
     body: data.body || 'Ada kemas kini untuk pesanan anda.',
     icon: data.icon || '/icons/icon-192.png',

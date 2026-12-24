@@ -254,7 +254,7 @@ class Receipt {
 
 function orderReceipt(o, { reprint = false } = {}) {
   const r = new Receipt();
-  const shop = Store.settings?.shopName || 'PICK UP N GO';
+  const shop = Store.settings?.shopName || 'DEMO CAFE';
   const created = new Date(o.createdAt || Date.now());
   const pad = (n) => String(n).padStart(2, '0');
 
@@ -293,8 +293,8 @@ function orderReceipt(o, { reprint = false } = {}) {
   r.cols('Payment', method);
   r.cols('Status', o.payment?.status || '-');
   r.hr();
-  // Selagi Rewards: scan to join, points go to the order's phone number automatically.
-  r.align(1).bold(true).line('SELAGI REWARDS').bold(false);
+  // Demo Rewards: scan to view, points simulated by phone number.
+  r.align(1).bold(true).line('DEMO REWARDS').bold(false);
   r.para(o.source === 'pos'
     ? (o.loyaltyOptIn && o.customer?.phone
       ? `+1 stamp & 10 pts added to ${o.customer.phone}. Log in with this number to view:`
@@ -312,7 +312,7 @@ function orderReceipt(o, { reprint = false } = {}) {
 function testReceipt() {
   const r = new Receipt();
   r.align(1).bold(true).size(0x11).line('TEST PRINT').size(0).bold(false)
-    .line(Store.settings?.shopName || 'PICK UP N GO').feed(1).align(0)
+    .line(Store.settings?.shopName || 'DEMO CAFE').feed(1).align(0)
     .hr().cols('Printer', printerState().name).cols('Paper', '58mm / 32 chars')
     .cols('Time', new Date().toLocaleTimeString('en-MY')).hr()
     .line('12345678901234567890123456789012')

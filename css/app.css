@@ -1262,7 +1262,7 @@ body[data-chrome="admin"] .toast.show, body[data-chrome="staff"] .toast.show { t
 .pos-cust summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--primary); padding: 4px 0 8px; }
 .pos-cust summary small { color: var(--muted); font-weight: 400; }
 .pos-cust .input { margin-bottom: 8px; }
-/* Selagi Rewards phone on the POS payment screen */
+/* Demo Rewards phone on the POS payment screen */
 .pos-loyalty { margin: 4px 0 14px; padding: 12px 14px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--primary) 35%, transparent); background: color-mix(in srgb, var(--primary) 5%, transparent); transition: border-color .25s ease, background .25s ease; }
 .pos-loyalty.ok { border-style: solid; border-color: #2e9e5b; background: rgba(46, 158, 91, .07); }
 .pos-loyalty.bad { border-style: solid; border-color: #d1453b; background: rgba(209, 69, 59, .06); }
@@ -1490,14 +1490,14 @@ body[data-chrome="admin"] .toast.show, body[data-chrome="staff"] .toast.show { t
 .mf-addons small { font-size: 12px; }
 
 /* ---------- Home banner: shop photo ------------------------------------- */
-.promo.promo-photo { background: #1d3a2c url('../img/banner-selagi-sm.jpg') 72% center / cover no-repeat; min-height: 210px; }
+.promo.promo-photo { background: #1d3a2c url('../img/banner-demo-sm.jpg') 72% center / cover no-repeat; min-height: 210px; }
 .promo.promo-photo::before { content: ''; position: absolute; inset: 0; right: auto; top: 0; width: 100%; height: 100%; border-radius: 0;
   background: linear-gradient(90deg, rgba(22, 46, 34, .94) 0%, rgba(22, 46, 34, .82) 42%, rgba(22, 46, 34, .25) 78%, rgba(22, 46, 34, .05) 100%); }
 .promo.promo-photo::after { display: none; }
 .promo.promo-photo .promo-text { max-width: 64%; }
 .promo.promo-photo h2 { text-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
 .promo.promo-photo .promo-chip { background: rgba(255, 255, 255, .18); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-@media (min-width: 720px) { .promo.promo-photo { background-image: url('../img/banner-selagi.jpg'); background-position: 65% 40%; min-height: 250px; } }
+@media (min-width: 720px) { .promo.promo-photo { background-image: url('../img/banner-demo.jpg'); background-position: 65% 40%; min-height: 250px; } }
 
 /* ---------- Required proof of transfer ----------------------------------- */
 .upload.required:not(.has) { border-color: #ED2B6B; background: #fff1f5; }
@@ -1769,7 +1769,7 @@ body.fcart-show .fcart { transition: transform .42s var(--ease-sheet), opacity .
 .view-root.leaving { opacity: 0; transition: opacity .28s ease; pointer-events: none; }
 .view-root.enter { animation-duration: .34s; }
 
-/* ---------- Selagi Rewards card (order page) ---------------------------- */
+/* ---------- Demo Rewards card (order page) ---------------------------- */
 .loyalty-card { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, #244B38 0%, #1A3828 100%); color: #fff; position: relative; overflow: hidden; }
 .loyalty-card::after { content: ''; position: absolute; right: -50px; top: -60px; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(244, 163, 64, .28), transparent 65%); pointer-events: none; }
 .lc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; position: relative; z-index: 1; }
