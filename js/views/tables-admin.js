@@ -79,19 +79,19 @@ async function cardPNG(name) {
   const g = c.getContext('2d');
   const s = Store.settings;
   await document.fonts?.ready;
-  g.fillStyle = '#FFF9F0'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#244B38'; g.beginPath(); g.roundRect(60, 60, W - 120, 300, 48); g.fill();
+  g.fillStyle = '#FDF5DF'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#72891B'; g.beginPath(); g.roundRect(60, 60, W - 120, 300, 48); g.fill();
   const logo = await loadImg('icons/logo-256.png');
   if (logo) { g.save(); g.beginPath(); g.roundRect(110, 110, 200, 200, 40); g.clip(); g.drawImage(logo, 110, 110, 200, 200); g.restore(); }
   g.fillStyle = '#fff'; g.font = '800 64px Poppins, Arial'; g.textBaseline = 'middle';
   g.fillText(s.shopName, 350, 175, W - 470);
-  g.fillStyle = '#F4A340'; g.font = '700 46px Poppins, Arial'; g.fillText('SCAN TO ORDER', 350, 260);
+  g.fillStyle = '#F8D78F'; g.font = '700 46px Poppins, Arial'; g.fillText('SCAN TO ORDER', 350, 260);
   const qr = await loadImg(await qrDataURL(tableUrl(name), 760));
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(190, 420, 820, 820, 40); g.fill();
   if (qr) g.drawImage(qr, 220, 450, 760, 760);
-  g.textAlign = 'center'; g.fillStyle = '#7a756c'; g.font = '600 44px Poppins, Arial'; g.fillText('MEJA', W / 2, 1310);
-  g.fillStyle = '#292929'; g.font = '900 150px Poppins, Arial'; g.fillText(name, W / 2, 1420, W - 160);
-  g.fillStyle = '#244B38'; g.font = '600 34px Poppins, Arial'; g.fillText('1 Scan  •  2 Order  •  3 Enjoy ☕', W / 2, 1530);
+  g.textAlign = 'center'; g.fillStyle = '#6E664F'; g.font = '600 44px Poppins, Arial'; g.fillText('MEJA', W / 2, 1310);
+  g.fillStyle = '#282417'; g.font = '900 150px Poppins, Arial'; g.fillText(name, W / 2, 1420, W - 160);
+  g.fillStyle = '#72891B'; g.font = '600 34px Poppins, Arial'; g.fillText('1 Scan  •  2 Order  •  3 Enjoy ☕', W / 2, 1530);
   return c.toDataURL('image/png');
 }
 

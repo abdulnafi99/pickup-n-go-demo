@@ -91,9 +91,9 @@ function donut(cx, cy, r) {
 
 const ART = {
   coffee: () => glass(120, 38, 136, [['#3b2414', 0.62], ['#6b4226', 0.3]], { ice: true, straw: '#ffffff' }),
-  matcha: () => glass(120, 38, 136, [['#f4efe2', 0.4], ['#bcd39a', 0.08], ['#78a64a', 0.44]], { ice: true, straw: '#244B38' }),
+  matcha: () => glass(120, 38, 136, [['#f4efe2', 0.4], ['#bcd39a', 0.08], ['#78a64a', 0.44]], { ice: true, straw: '#72891B' }),
   donut: (r) => plate(120, 150, 104, 38) + donut(120, 108, r),
-  mojito: () => glass(120, 38, 136, [['#cfe8b0', 0.52], ['#e6f4d4', 0.4]], { ice: true, mint: 'mojito', bubbles: true, lime: true, straw: '#F4A340' }),
+  mojito: () => glass(120, 38, 136, [['#cfe8b0', 0.52], ['#e6f4d4', 0.4]], { ice: true, mint: 'mojito', bubbles: true, lime: true, straw: '#CB2602' }),
 };
 
 const ART_LABELS = { coffee: 'Coffee', matcha: 'Matcha', donut: 'Donut', mojito: 'Mojito' };

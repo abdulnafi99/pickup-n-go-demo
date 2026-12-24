@@ -116,11 +116,11 @@ export async function downloadReceipt(o) {
   c.height = H * 2;
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
-  ctx.fillStyle = '#FFF9F0';
+  ctx.fillStyle = '#FDF5DF';
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#244B38';
+  ctx.fillStyle = '#72891B';
   ctx.fillRect(0, 0, W, 130);
-  ctx.fillStyle = '#F4A340';
+  ctx.fillStyle = '#F8D78F';
   ctx.beginPath();
   ctx.arc(W - 60, 30, 70, 0, Math.PI * 2);
   ctx.fill();
@@ -140,8 +140,8 @@ export async function downloadReceipt(o) {
     ctx.textAlign = 'left';
   };
   text('ORDER ID', pad, y, '600 12px Poppins, Arial', '#7a756c');
-  text(o.id, pad, y + 30, '800 26px Poppins, Arial', '#244B38');
-  text(o.status, W - pad, y + 28, '600 15px Poppins, Arial', '#F4A340', 'right');
+  text(o.id, pad, y + 30, '800 26px Poppins, Arial', '#72891B');
+  text(o.status, W - pad, y + 28, '600 15px Poppins, Arial', '#CB2602', 'right');
   y += 70;
   const kv = [
     ['Customer', o.customer.name],
@@ -174,7 +174,7 @@ export async function downloadReceipt(o) {
   text('Subtotal', pad, y); text(money(o.subtotal), W - pad, y, '400 15px Poppins, Arial', '#292929', 'right'); y += 28;
   if (o.discount) { text(`Discount ${o.promoCode || ''}`, pad, y, '400 15px Poppins, Arial', '#2e7d4f'); text('- ' + money(o.discount), W - pad, y, '400 15px Poppins, Arial', '#2e7d4f', 'right'); y += 28; }
   text('GRAND TOTAL', pad, y + 6, '800 18px Poppins, Arial');
-  text(money(o.total), W - pad, y + 6, '800 22px Poppins, Arial', '#244B38', 'right');
+  text(money(o.total), W - pad, y + 6, '800 22px Poppins, Arial', '#72891B', 'right');
   y += 40;
 
   const qr = await qrDataURL(orderQRText(o.id), 220);
@@ -187,7 +187,7 @@ export async function downloadReceipt(o) {
   }
   y += 222;
   text('Show this QR at the counter when collecting your order.', W / 2, y, '400 13px Poppins, Arial', '#7a756c', 'center');
-  text(`Thank you! • WhatsApp ${s.phone}`, W / 2, y + 22, '600 13px Poppins, Arial', '#244B38', 'center');
+  text(`Thank you! • WhatsApp ${s.phone}`, W / 2, y + 22, '600 13px Poppins, Arial', '#72891B', 'center');
 
   const a = document.createElement('a');
   a.href = c.toDataURL('image/png');

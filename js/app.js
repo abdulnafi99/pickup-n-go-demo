@@ -668,11 +668,11 @@ function syncThemeColor() {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
   if (current?.view === orderTV) {
-    meta.setAttribute('content', '#090f0c');
+    meta.setAttribute('content', '#101308');
   } else if (sheetState.open && !sheetState.closing) {
-    meta.setAttribute('content', '#080d0a');
+    meta.setAttribute('content', '#0D1006');
   } else {
-    meta.setAttribute('content', dark ? '#111814' : '#244B38');
+    meta.setAttribute('content', dark ? '#15180B' : '#72891B');
   }
 }
 

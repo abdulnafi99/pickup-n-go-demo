@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#FFF9F0",
-  "theme_color": "#244B38",
+  "background_color": "#FDF5DF",
+  "theme_color": "#72891B",
   "lang": "ms",
   "categories": ["food", "lifestyle", "shopping"],
   "icons": [
