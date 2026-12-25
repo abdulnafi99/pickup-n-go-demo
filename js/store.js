@@ -54,6 +54,8 @@ const mergeSettings = (s) => ({
   ...(s || {}),
   businessHours: { ...DEFAULT_SETTINGS.businessHours, ...(s?.businessHours || {}) },
   payments: { ...DEFAULT_SETTINGS.payments, ...(s?.payments || {}) },
+  customPayments: Array.isArray(s?.customPayments) ? s.customPayments : DEFAULT_SETTINGS.customPayments,
+  posSettings: { ...DEFAULT_SETTINGS.posSettings, ...(s?.posSettings || {}) },
 });
 
 // ---------------------------------------------------------------------------

@@ -6,7 +6,7 @@ import { esc, money, fmtDate, fmtTime, fmtDateTime } from '../utils.js';
 import { foodArt } from '../food-art.js';
 import { variantText } from '../cart.js';
 import { badge, icon } from '../ui.js';
-import { PAY_LABEL, locationName } from '../whatsapp.js';
+import { payLabel, locationName } from '../whatsapp.js';
 import { qrDataURL, orderQRText } from '../qr.js';
 
 export function thumb(it) {
@@ -66,7 +66,7 @@ export function pickupInfoHTML(o) {
     <div class="info"><span class="info-ico">${icon.calendar}</span><div><small>Date</small><strong>${fmtDate(o.pickupDate)}</strong></div></div>
     <div class="info"><span class="info-ico">${icon.clock}</span><div><small>Ordered at</small><strong>${fmtTime(o.pickupTime)}</strong></div></div>
     <div class="info"><span class="info-ico">${icon.bag}</span><div><small>Order Type</small><strong>Dine-in (table)</strong></div></div>
-    <div class="info"><span class="info-ico">${icon.wallet}</span><div><small>Payment</small><strong>${o.payment.method === 'cash' ? 'Pay at Counter' : PAY_LABEL[o.payment.method]}</strong></div></div>
+    <div class="info"><span class="info-ico">${icon.wallet}</span><div><small>Payment</small><strong>${o.payment.method === 'cash' ? 'Pay at Counter' : esc(o.payment.methodLabel || payLabel(o.payment.method))}</strong></div></div>
   </div>`;
   }
   return `<div class="info-grid">
@@ -74,7 +74,7 @@ export function pickupInfoHTML(o) {
     <div class="info"><span class="info-ico">${icon.clock}</span><div><small>Pickup Time</small><strong>${fmtTime(o.pickupTime)}</strong></div></div>
     <div class="info wide"><span class="info-ico">${icon.pin}</span><div><small>Pickup Location</small><strong>${esc(locationName(o.location))}</strong></div></div>
     <div class="info"><span class="info-ico">${icon.bag}</span><div><small>Order Type</small><strong>${o.orderType === 'walk-in' ? 'Walk-in (POS)' : o.orderType === 'dine-in' ? 'Dine-in (table)' : o.orderType === 'immediate' ? 'Immediate' : 'Scheduled'}</strong></div></div>
-    <div class="info"><span class="info-ico">${icon.wallet}</span><div><small>Payment</small><strong>${PAY_LABEL[o.payment.method]}</strong></div></div>
+    <div class="info"><span class="info-ico">${icon.wallet}</span><div><small>Payment</small><strong>${esc(o.payment.methodLabel || payLabel(o.payment.method))}</strong></div></div>
   </div>`;
 }
 
@@ -89,7 +89,8 @@ export function customerHTML(o, { admin = false } = {}) {
 
 export function paymentHTML(o) {
   return `<div class="kv">
-    <div><span>Method</span><strong>${PAY_LABEL[o.payment.method]}</strong></div>
+    <div><span>Method</span><strong>${esc(o.payment.methodLabel || payLabel(o.payment.method))}</strong></div>
+    ${o.payment.ref ? `<div><span>Rujukan</span><strong>${esc(o.payment.ref)}</strong></div>` : ''}
     <div><span>Payment Status</span>${badge(o.payment.status)}</div>
     <div><span>Order Status</span>${badge(o.status)}</div>
     ${o.payment.receipt ? `<div><span>Receipt</span><button class="link-btn" data-view-receipt>View uploaded receipt</button></div>` : ''}
@@ -147,7 +148,7 @@ export async function downloadReceipt(o) {
     ['Customer', o.customer.name],
     ['Phone', o.customer.phone],
     ...((o.source === 'table' || o.orderType === 'dine-in') ? [['Table', `Meja ${o.table || '-'} (Dine-in)`], ['Ordered', `${fmtDate(o.pickupDate)} • ${fmtTime(o.pickupTime)}`]] : [['Pickup', `${fmtDate(o.pickupDate)} • ${fmtTime(o.pickupTime)}`], ['Location', locationName(o.location)]]),
-    ['Payment', `${PAY_LABEL[o.payment.method]} (${o.payment.status})`],
+    ['Payment', `${o.payment.methodLabel || payLabel(o.payment.method)}${o.payment.ref ? ` (${o.payment.ref})` : ''} (${o.payment.status})`],
   ];
   kv.forEach(([k, v]) => {
     text(k, pad, y, '400 14px Poppins, Arial', '#7a756c');
@@ -216,7 +217,7 @@ export async function printReceipt(o) {
     <p><b>Order:</b> ${esc(o.id)}<br><b>Date:</b> ${fmtDateTime(o.createdAt)}<br>
     <b>Customer:</b> ${esc(o.customer.name)} (${esc(o.customer.phone)})<br>
     ${(o.source === 'table' || o.orderType === 'dine-in') ? `<b>MEJA ${esc(o.table || '-')}</b> (Dine-in)<br>` : `<b>Pickup:</b> ${fmtDate(o.pickupDate)} ${fmtTime(o.pickupTime)}<br>`}
-    <b>Payment:</b> ${PAY_LABEL[o.payment.method]} — ${esc(o.payment.status)}<br>
+    <b>Payment:</b> ${esc(o.payment.methodLabel || payLabel(o.payment.method))}${o.payment.ref ? ` (Ref: ${esc(o.payment.ref)})` : ''} — ${esc(o.payment.status)}<br>
     <b>Status:</b> ${esc(o.status)}</p>
     <hr>
     <table>${o.items

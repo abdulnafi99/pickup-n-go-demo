@@ -9,7 +9,7 @@ import { Store, ACTIVE_STATUSES } from '../store.js';
 import { $, $$, esc, money, todayStr, fmtDate, fmtTime, timeToMin } from '../utils.js';
 import { icon, toast, modal, busy, confirmDialog } from '../ui.js';
 import { variantText } from '../cart.js';
-import { PAY_LABEL } from '../whatsapp.js';
+import { payLabel } from '../whatsapp.js';
 import { openOrderModal, deniedHTML } from './admin.js';
 import { logoSVG } from './customer.js';
 import { pushReminder } from '../push.js';
@@ -439,7 +439,7 @@ function tvTicketHTML(o, today, now) {
 
     ${o.specialRequest ? `<div class="tv-special">🗒️ <strong>NOTA PESANAN:</strong> ${esc(o.specialRequest)}</div>` : ''}
 
-    ${unpaid ? `<div class="tv-pay-warn">💵 Belum Bayar (${esc(PAY_LABEL[o.payment?.method] || o.payment?.method || 'Tunai')}) — <strong>${money(o.total)}</strong></div>` : ''}
+    ${unpaid ? `<div class="tv-pay-warn">💵 Belum Bayar (${esc(o.payment?.methodLabel || payLabel(o.payment?.method, 'Tunai'))}) — <strong>${money(o.total)}</strong></div>` : ''}
 
     ${ticketFooterHTML(o)}
   </article>`;

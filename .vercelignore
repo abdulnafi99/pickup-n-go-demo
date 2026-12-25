@@ -1,7 +1,13 @@
-# Not part of the website — keep Firebase config/rules off the public site
+# Exclude non-production / internal files from Vercel deployment
+.git
+.aistudio
+public
 firestore.rules
 storage.rules
 firebase.json
 server.js
 .env.example
+bun.lock
+README.md
+*.md
 *-debug.log

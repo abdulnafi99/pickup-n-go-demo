@@ -25,10 +25,18 @@ export function posReport(date) {
   const gross = sum(sales, (o) => o.subtotal ?? o.total);
   const discount = sum(sales, (o) => o.discount);
 
-  const pay = Object.keys(POS_PAY).map((k) => {
-    const l = sales.filter((o) => o.payment?.method === k);
-    return { k, label: POS_PAY[k], n: l.length, v: sum(l, (o) => o.total) };
+  const methodMap = new Map(Object.entries(POS_PAY));
+  (Store.settings?.customPayments || []).forEach((cp) => {
+    if (cp.id && cp.name) methodMap.set(cp.id, cp.name);
   });
+  sales.forEach((o) => {
+    const m = o.payment?.method;
+    if (m && !methodMap.has(m)) methodMap.set(m, o.payment?.methodLabel || m);
+  });
+  const pay = [...methodMap.entries()].map(([k, label]) => {
+    const l = sales.filter((o) => o.payment?.method === k);
+    return { k, label, n: l.length, v: sum(l, (o) => o.total) };
+  }).filter((p) => p.n > 0 || POS_PAY[p.k]);
 
   const items = {};
   sales.forEach((o) => o.items.forEach((it) => {
@@ -146,7 +154,7 @@ export function posReportHTML(date) {
             <td data-l="Item">${o.items.map((i) => `${i.qty}× ${esc(i.name)}${variantText(i.variant) ? ` <small class="vt">(${esc(variantText(i.variant))})</small>` : ''}`).join('<br>')}</td>
             <td data-l="Diskaun">${o.discount ? `−${money(o.discount)}<small>${esc(o.promoCode || '')}</small>` : '—'}</td>
             <td data-l="Jumlah"><strong>${money(o.total)}</strong></td>
-            <td data-l="Bayaran">${POS_PAY[o.payment?.method] || '-'}</td>
+            <td data-l="Bayaran">${esc(o.payment?.methodLabel || POS_PAY[o.payment?.method] || o.payment?.method || '-')}</td>
             <td data-l="Status">${badge(o.status)}</td>
           </tr>`).join('')}</tbody>
         </table>
@@ -172,7 +180,7 @@ export function exportPosCSV(date) {
     fmtDateTime(o.createdAt), o.id, o.staff?.name || '', o.customer?.name || '',
     o.items.map((i) => `${i.qty}x ${i.name}${variantText(i.variant) ? ` (${variantText(i.variant)})` : ''}`).join('; '),
     o.subtotal ?? o.total, o.discount || 0, o.promoCode || '', o.total,
-    POS_PAY[o.payment?.method] || '', o.payment?.cashReceived ?? '', o.payment?.change ?? '', o.status,
+    o.payment?.methodLabel || POS_PAY[o.payment?.method] || o.payment?.method || '', o.payment?.cashReceived ?? '', o.payment?.change ?? '', o.status,
   ]));
   const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');

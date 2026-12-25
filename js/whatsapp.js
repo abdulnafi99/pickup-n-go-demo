@@ -9,6 +9,15 @@ const isDine = (o) => o.source === 'table' || o.orderType === 'dine-in';
 
 export const PAY_LABEL = { cash: 'Cash on Pickup', duitnow: 'DuitNow QR', online: 'Online Payment' };
 
+/** Resolve human-readable payment method name, including custom POS methods. */
+export function payLabel(method, fallback = '') {
+  if (!method) return fallback || '-';
+  const custom = (Store.settings?.customPayments || []).find((p) => p.id === method);
+  if (custom?.name) return custom.name;
+  if (PAY_LABEL[method]) return PAY_LABEL[method];
+  return fallback || method;
+}
+
 export function waLink(number, text) {
   const n = number ? waNumber(number) : '';
   return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
@@ -53,7 +62,7 @@ export function orderToShopMessage(o) {
     `Subtotal: ${money(o.subtotal)}`,
     o.discount ? `Diskaun${o.promoCode ? ` (${o.promoCode})` : ''}: -${money(o.discount)}` : null,
     `*Jumlah: ${money(o.total)}*`,
-    `💳 Bayaran: ${PAY_LABEL[o.payment.method]} (${o.payment.status})`,
+    `💳 Bayaran: ${payLabel(o.payment.method, o.payment.methodLabel)} (${o.payment.status})`,
     o.specialRequest ? `\n🗒️ Permintaan khas: ${o.specialRequest}` : null,
     ``,
     `Semak pesanan: ${orderUrl(o)}`,
@@ -85,7 +94,7 @@ export function reminderMessage(o) {
     `No. Pesanan: *${o.id}*`,
     isDine(o) ? `🍽️ Meja ${o.table || '-'} (Dine-in)` : `📅 ${fmtDate(o.pickupDate)} • *${fmtTime(o.pickupTime)}*`,
     `📍 ${locationName(o.location)}`,
-    `Jumlah: ${money(o.total)} (${PAY_LABEL[o.payment.method]} — ${o.payment.status})`,
+    `Jumlah: ${money(o.total)} (${payLabel(o.payment.method, o.payment.methodLabel)} — ${o.payment.status})`,
     ``,
     `Sila tunjukkan QR pesanan anda di kaunter. Terima kasih! 🙏`,
     orderUrl(o),

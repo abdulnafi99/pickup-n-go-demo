@@ -6,7 +6,7 @@ import { Store, ACTIVE_STATUSES } from '../store.js';
 import { $, esc, money, todayStr, fmtDate, fmtTime } from '../utils.js';
 import { icon, toast, modal, busy, badge, confirmDialog } from '../ui.js';
 import { variantText } from '../cart.js';
-import { waLink, reminderMessage, PAY_LABEL } from '../whatsapp.js';
+import { waLink, reminderMessage, payLabel } from '../whatsapp.js';
 import { startScanner, parseOrderQR } from '../qr.js';
 import { openOrderModal, nextStatusBtn, deniedHTML } from './admin.js';
 import { logoSVG } from './customer.js';
@@ -36,7 +36,7 @@ function staffCard(o) {
     ${o.table ? `<div class="tbl-badge">🍽️ MEJA ${esc(o.table)} <small>Dine-in</small></div>` : ''}
     <ul class="staff-items">${o.items.map((it) => `<li><b>${it.qty}×</b> ${esc(it.name)}${variantText(it.variant) ? ` <small>(${esc(variantText(it.variant))})</small>` : ''}${it.note ? `<em>📝 ${esc(it.note)}</em>` : ''}</li>`).join('')}</ul>
     ${o.specialRequest ? `<p class="special">🗒️ ${esc(o.specialRequest)}</p>` : ''}
-    <div class="staff-pay"><span>${o.table && o.payment.method === 'cash' ? 'Pay at Counter' : PAY_LABEL[o.payment.method]}</span>${badge(o.payment.status)}<strong>${money(o.total)}</strong></div>
+    <div class="staff-pay"><span>${o.table && o.payment.method === 'cash' ? 'Pay at Counter' : esc(o.payment.methodLabel || payLabel(o.payment.method))}</span>${badge(o.payment.status)}<strong>${money(o.total)}</strong></div>
     ${unpaid && o.payment.method === 'cash' ? `<p class="collect">💵 Collect ${money(o.total)} cash</p>` : ''}
     <footer>
       ${o.status === 'Pending Confirmation' ? `<button class="btn btn-primary btn-sm" data-status="Order Accepted">${icon.check} Accept</button>` : ''}
@@ -102,7 +102,7 @@ function openVerify(id) {
         <div><span>Customer</span><strong>${esc(o.customer.name)}</strong></div>
         <div><span>Phone</span><strong>${esc(o.customer.phone)}</strong></div>
         ${o.table ? `<div><span>Table</span><strong>🍽️ Meja ${esc(o.table)} (Dine-in)</strong></div>` : `<div><span>Pickup</span><strong>${fmtDate(o.pickupDate, false)} • ${fmtTime(o.pickupTime)} ${today ? '' : '<em class="warn">(not today)</em>'}</strong></div>`}
-        <div><span>Payment</span><strong>${PAY_LABEL[o.payment.method]} ${badge(o.payment.status)}</strong></div>
+        <div><span>Payment</span><strong>${esc(o.payment.methodLabel || payLabel(o.payment.method))} ${badge(o.payment.status)}</strong></div>
         <div><span>Status</span>${badge(o.status)}</div>
       </div>
       <ul class="staff-items">${o.items.map((it) => `<li><b>${it.qty}×</b> ${esc(it.name)}${variantText(it.variant) ? ` <small>(${esc(variantText(it.variant))})</small>` : ''}</li>`).join('')}</ul>
@@ -182,7 +182,7 @@ export const staff = {
     const activeFilter = q || st.mode === 'pos' ? '' : st.filter;
     const isPOS = st.mode === 'pos';
 
-    return `<div class="admin staff-shell ${staffDrawer.open ? 'drawer-open' : ''}">
+    return `<div class="admin staff-shell ${isPOS ? 'pos-active' : ''} ${staffDrawer.open ? 'drawer-open' : ''}">
       <div class="admin-scrim" data-drawer-close aria-hidden="true"></div>
       <aside class="admin-side" id="admin-drawer" aria-label="Staff navigation">
         <div class="admin-brand">
@@ -217,10 +217,11 @@ export const staff = {
           <a href="#/login">${icon.grid}<span>Demo Portal</span></a>
         </div>
       </aside>
-      <main class="admin-main">
+      <main class="admin-main ${isPOS ? 'is-pos-main' : ''}">
+      ${isPOS ? posHTML({ drawerBtn: drawerButton(staffDrawer, filterCount.todo), pickupCount: filterCount.todo }) : `
       <header class="admin-head">
         ${drawerButton(staffDrawer, filterCount.todo)}
-        <div class="admin-title"><h1>${isPOS ? 'POS Kaunter' : 'Pickup Counter'}</h1><small>${fmtDate(today)} • ${modeBadge}</small></div>
+        <div class="admin-title"><h1>Pickup Counter</h1><small>${fmtDate(today)} • ${modeBadge}</small></div>
         <div class="admin-head-actions">
           ${printerHeadHTML()}
           ${permission() === 'granted' ? '<span class="bell-on" title="New-order alerts are on">🔔</span>' : ''}
@@ -229,10 +230,9 @@ export const staff = {
         </div>
       </header>
       <div class="seg mode-switch">
-        <button class="${isPOS ? '' : 'on'}" data-mode="orders">${icon.bag} Pickup <i class="nav-count">${filterCount.todo}</i></button>
-        <button class="${isPOS ? 'on' : ''}" data-mode="pos">${icon.wallet} POS Walk-in</button>
+        <button class="on" data-mode="orders">${icon.bag} Pickup <i class="nav-count">${filterCount.todo}</i></button>
+        <button data-mode="pos">${icon.wallet} POS Walk-in</button>
       </div>
-      ${isPOS ? posHTML() : `
       <section class="staff">
       <div class="staff-stats">
         <div class="stat"><b>${todays.length}</b><small>Today</small></div>
@@ -267,7 +267,7 @@ export const staff = {
   },
   mount(root, ctx) {
     if (!Store.isStaff()) return;
-    bindDrawer(root, staffDrawer);
+    bindDrawer(root, staffDrawer, { alwaysDrawer: st.mode === 'pos' });
     if (st.mode === 'pos') bindPOS(root, ctx);
     $('[data-q]', root)?.addEventListener('input', (e) => { st.q = e.target.value; ctx.refresh({ keepFocus: '[data-q]' }); });
     $('[data-q]', root)?.addEventListener('keydown', (e) => {

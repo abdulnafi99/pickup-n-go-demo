@@ -8,7 +8,7 @@ import { ART_OPTIONS, normalizeArt, artForCategory, itemVisual, foodArt } from '
 import { $, $$, esc, money, uid, todayStr, addDays, fmtDate, fmtTime, fmtDateTime, compressImage, parseDate, DAYS_LONG, isValidPhone } from '../utils.js';
 import { icon, toast, modal, confirmDialog, busy, badge } from '../ui.js';
 import { generateSlots } from '../pickup.js';
-import { waLink, reminderMessage, statusMessage, PAY_LABEL, locationName } from '../whatsapp.js';
+import { waLink, reminderMessage, statusMessage, PAY_LABEL, payLabel, locationName } from '../whatsapp.js';
 import { itemsHTML, totalsHTML, pickupInfoHTML, customerHTML, paymentHTML, printReceipt, downloadReceipt, viewImage, trackerHTML } from './shared.js';
 import { logoSVG } from './customer.js';
 import { bindDrawer, drawerButton } from './drawer.js';
@@ -17,6 +17,7 @@ import { posReportHTML, exportPosCSV, printPosReport } from './pos-report.js';
 import { addonsTabHTML, cloneAddons, addonsClick, addonsInput, addonsChange, menuFormAddonsHTML, saveMenuAddonLinks } from './addons-admin.js';
 import { addonsFor } from '../addons.js';
 import { tablesTabHTML, cloneTables, mountTables, tablesClick, tablesInput, tablesChange } from './tables-admin.js';
+import { posSettingsTabHTML, clonePosSettings, mountPosSettings, posSettingsClick, posSettingsInput, posSettingsChange } from './pos-settings.js';
 import { priceRange } from '../cart.js';
 import { monthlyReportHTML, exportMonthCSV, printMonthReport, thisMonth, shiftMonth } from './monthly-report.js';
 
@@ -30,6 +31,7 @@ const TABS = [
   ['addons', 'Add-on', icon.plus, 'Kedai'],
   ['tables', 'Table QR', icon.qr, 'Kedai'],
   ['pickup', 'Pickup Settings', icon.clock, 'Kedai'],
+  ['pos-settings', 'Setting POS', icon.print, 'Kedai'],
   ['settings', 'Shop & Payment', icon.settings, 'Kedai'],
   ['customers', 'Customers', icon.people, 'Pelanggan'],
 ];
@@ -49,6 +51,7 @@ const st = {
   shop: null, // working copy of shop settings
   addons: [], // working copy of add-on groups
   tables: null, // working copy of table settings
+  posSet: null, // working copy of POS & Bluetooth printer settings
 };
 
 export const catName = catNameFn;
@@ -241,7 +244,7 @@ function ordersTab() {
             <td data-l="Customer">${esc(o.customer.name)}<small>${esc(o.customer.phone)}</small></td>
             <td data-l="Pickup">${o.table ? `<span class="tbl-pill">🍽️ Meja ${esc(o.table)}</span>` : fmtDate(o.pickupDate, false)}<small>${fmtTime(o.pickupTime)}</small></td>
             <td data-l="Total"><strong>${money(o.total)}</strong></td>
-            <td data-l="Payment">${PAY_LABEL[o.payment.method]}<br>${badge(o.payment.status)}</td>
+            <td data-l="Payment">${esc(o.payment.methodLabel || payLabel(o.payment.method))}<br>${badge(o.payment.status)}</td>
             <td data-l="Status">${badge(o.status)}</td>
             <td class="row-actions">
               ${o.status === 'Pending Confirmation' ? `<button class="btn btn-primary btn-xs" data-quick="Order Accepted" data-id="${o.id}">Accept</button><button class="btn btn-danger btn-xs" data-quick="Cancelled" data-id="${o.id}">Reject</button>` : ''}
@@ -666,7 +669,7 @@ const cloneShop = () => {
 
 function exportCSV() {
   const rows = [['Order ID', 'Created', 'Customer', 'Phone', 'Email', 'Pickup Date', 'Pickup Time', 'Location', 'Items', 'Subtotal', 'Discount', 'Total', 'Payment Method', 'Payment Status', 'Status']];
-  Store.orders.forEach((o) => rows.push([o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.email, o.pickupDate, o.pickupTime, locationName(o.location), o.items.map((i) => `${i.qty}x ${i.name}`).join('; '), o.subtotal, o.discount, o.total, PAY_LABEL[o.payment.method], o.payment.status, o.status]));
+  Store.orders.forEach((o) => rows.push([o.id, new Date(o.createdAt).toISOString(), o.customer.name, o.customer.phone, o.customer.email, o.pickupDate, o.pickupTime, locationName(o.location), o.items.map((i) => `${i.qty}x ${i.name}`).join('; '), o.subtotal, o.discount, o.total, o.payment.methodLabel || payLabel(o.payment.method), o.payment.status, o.status]));
   const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
@@ -682,7 +685,7 @@ export const admin = {
   chrome: 'admin',
   live: (topic) => {
     const tab = currentTab;
-    if (tab === 'pickup' || tab === 'settings' || tab === 'addons' || tab === 'tables') return topic === 'reset';
+    if (tab === 'pickup' || tab === 'settings' || tab === 'addons' || tab === 'tables' || tab === 'pos-settings') return topic === 'reset';
     return true;
   },
   enter(ctx) {
@@ -694,11 +697,12 @@ export const admin = {
     st.shop = cloneShop();
     st.addons = cloneAddons();
     st.tables = cloneTables();
+    st.posSet = clonePosSettings();
   },
   render(ctx) {
     if (!Store.isAdmin()) return deniedHTML('#/admin', 'admin');
     const tab = TABS.find((t) => t[0] === currentTab) || TABS[0];
-    const body = { dashboard: dashboardTab, orders: ordersTab, schedule: scheduleTab, 'pos-report': () => posReportHTML(st.repDate), 'monthly-report': () => monthlyReportHTML(st.mYm, st.mSrc), menu: menuTab, addons: () => addonsTabHTML(st.addons), tables: () => tablesTabHTML(st.tables), pickup: pickupTab, customers: customersTab, settings: settingsTab }[tab[0]]();
+    const body = { dashboard: dashboardTab, orders: ordersTab, schedule: scheduleTab, 'pos-report': () => posReportHTML(st.repDate), 'monthly-report': () => monthlyReportHTML(st.mYm, st.mSrc), menu: menuTab, addons: () => addonsTabHTML(st.addons), tables: () => tablesTabHTML(st.tables), pickup: pickupTab, 'pos-settings': () => posSettingsTabHTML(st.posSet), customers: customersTab, settings: settingsTab }[tab[0]]();
     const pending = Store.orders.filter((o) => o.status === 'Pending Confirmation').length;
     void ctx;
     const modeBadge = Store.mode === 'firebase' ? '<b class="mode-on">● Firebase (live)</b>' : '<b class="mode-demo">● Demo mode</b>';
@@ -756,6 +760,7 @@ export const admin = {
     const rerender = (opts) => ctx.refresh(opts);
     bindDrawer(root, adminDrawer);
     if (currentTab === 'tables') mountTables(root);
+    if (currentTab === 'pos-settings') mountPosSettings(root, rerender);
 
     root.addEventListener('click', async (e) => {
       const t = e.target;
@@ -799,6 +804,7 @@ export const admin = {
 
       if (currentTab === 'addons' && await addonsClick(t, st, rerender)) return;
       if (currentTab === 'tables' && await tablesClick(t, st, rerender)) return;
+      if (currentTab === 'pos-settings' && await posSettingsClick(t, st, rerender)) return;
 
       // Menu
       if (t.closest('[data-add-menu]')) return openMenuForm();
@@ -887,6 +893,7 @@ export const admin = {
       const t = e.target;
       if (currentTab === 'addons' && addonsInput(t, st)) return;
       if (currentTab === 'tables' && tablesInput(t, st)) return;
+      if (currentTab === 'pos-settings' && posSettingsInput(t, st, root)) return;
       if (t.matches('[data-oq]')) { st.orderQ = t.value; rerender({ keepFocus: '[data-oq]' }); }
       if (t.matches('[data-mq]')) { st.menuQ = t.value; rerender({ keepFocus: '[data-mq]' }); }
       if (t.matches('[data-cq]')) { st.custQ = t.value; rerender({ keepFocus: '[data-cq]' }); }
@@ -901,6 +908,7 @@ export const admin = {
       if (t.matches('[data-odate]')) { st.orderDate = t.value; rerender(); }
       if (currentTab === 'addons' && addonsChange(t, st, rerender)) return;
       if (currentTab === 'tables' && tablesChange(t, st, rerender)) return;
+      if (currentTab === 'pos-settings' && posSettingsChange(t, st, rerender)) return;
       if (t.matches('[data-mmonth]')) { st.mYm = t.value && t.value <= thisMonth() ? t.value : thisMonth(); rerender(); }
       if (t.matches('[data-rdate]')) { st.repDate = t.value && t.value <= todayStr() ? t.value : todayStr(); rerender(); }
       if (t.matches('[data-sdate]')) { st.schedDate = t.value || todayStr(); rerender(); }

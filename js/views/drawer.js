@@ -10,12 +10,12 @@
 // ---------------------------------------------------------------------------
 const MOBILE = '(max-width: 959px)';
 
-export function bindDrawer(root, state) {
+export function bindDrawer(root, state, { alwaysDrawer = false } = {}) {
   const shell = root.querySelector('.admin');
   const side = root.querySelector('.admin-side');
   const btn = root.querySelector('[data-drawer-toggle]');
   if (!shell || !side || !btn) return;
-  const mobile = () => window.matchMedia(MOBILE).matches;
+  const mobile = () => alwaysDrawer || window.matchMedia(MOBILE).matches;
 
   const set = (open, { focus = true } = {}) => {
     state.open = open && mobile();
@@ -73,5 +73,8 @@ document.addEventListener('keydown', (e) => {
   document.querySelector('.admin.drawer-open .admin-scrim')?.click();
 });
 window.addEventListener('resize', () => {
-  if (!window.matchMedia(MOBILE).matches) document.querySelector('.admin.drawer-open .admin-scrim')?.click();
+  if (!window.matchMedia(MOBILE).matches) {
+    const open = document.querySelector('.admin.drawer-open:not(.pos-active) .admin-scrim');
+    open?.click();
+  }
 });
